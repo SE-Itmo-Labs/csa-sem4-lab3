@@ -1,0 +1,33 @@
+limit: 400
+memory_size: 0x1000
+
+memory_mapped_io:
+  0x80: [9, 115, 116, 97, 110, 105, 115, 108, 97, 118]
+  0x84: []
+  # 0x80: [10, 20, 30, 40]
+
+reports:
+  - name: "Data trace"
+    slice: [head, 1]
+    view: |
+      {memory:0x100:0x10F}
+      {memory:0x110:0x11F}
+      {memory:0x120:0x12F}
+      {memory:0x130:0x13F}
+      {memory:0x140:0x14F}
+      
+  - name: "Execution trace"
+    slice: all
+    view: |
+      {pc} {pc:hex}: {instruction} {pc:label}
+
+  - name: Result
+    slice: last
+    view: |
+      numio[0x80]: {io:0x80:dec}
+      numio[0x80]: {io:0x80:sym}
+      numio[0x84]: {io:0x84:dec}
+      numio[0x84]: {io:0x84:sym}
+   #   {memory:0:16}
+    assert: |
+      numio[0x84]: [] >>> [9, 83, 84, 65, 78, 73, 83, 76, 65, 86]
