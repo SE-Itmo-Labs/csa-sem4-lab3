@@ -2,7 +2,7 @@ limit: 400
 memory_size: 0x1000
 
 memory_mapped_io:
-  0x80: [9, 115, 116, 97, 110, 105, 115, 108, 97, 118]
+  0x80: [10, 115, 116, 97, 110, 105, 115, 108, 97, 118, 2]
   0x84: []
   # 0x80: [10, 20, 30, 40]
 
@@ -15,19 +15,26 @@ reports:
       {memory:0x120:0x12F}
       {memory:0x130:0x13F}
       {memory:0x140:0x14F}
+      {memory:0x150:0x15F}  
+      {memory:0x160:0x16F}
+      {memory:0x170:0x17F}
       
   - name: "Execution trace"
     slice: all
     view: |
-      {pc} {pc:hex}: {instruction} {pc:label}
+      {pc} {pc:hex} | ACC {Acc:hex} | VC:{V}{C} |: {instruction} {pc:label}
 
   - name: Result
-    slice: last
+    slice: [head,1]
     view: |
       numio[0x80]: {io:0x80:dec}
       numio[0x80]: {io:0x80:sym}
+  - name: Result
+    slice: last
+    view: |
       numio[0x84]: {io:0x84:dec}
       numio[0x84]: {io:0x84:sym}
    #   {memory:0:16}
     assert: |
-      numio[0x84]: [] >>> [9, 83, 84, 65, 78, 73, 83, 76, 65, 86]
+      numio[0x84]: [] >>> [9,83,84,65,78,73,83,76,65,86]
+      numio[0x84]: "" >>> "?STANISLAV"

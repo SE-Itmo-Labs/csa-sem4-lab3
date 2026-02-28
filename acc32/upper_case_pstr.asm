@@ -1,11 +1,8 @@
 .data
 .org 0x0100
 
-; buf:                    .byte 32, '________________________________'
 output_addr:            .word 0x84
 input_addr:             .word 0x80
-input_ptr:              .word 0x80
-output_ptr:             .word 0x84
 
 ; constants
 const_zero:             .word 0
@@ -14,11 +11,12 @@ const_word_size:         .word 4
 
 ; program
 word_temp:              .word 0x0
-while_counter:          .word 0x0
+while_counter:          .word 0x0 ; 1 т.к. включая бит длины слова
 
 lowercase_start:        .word 0x61
-lowercase_end:        .word 0x7A
-ascii_offset:          .word 0x20
+lowercase_end:           .word 0x7A
+ascii_offset_or_whitespace: .word 0x20
+pascal_whitespace:        .word 0x5f
 
 .text
 ; .org 0x0100
@@ -34,50 +32,51 @@ _start:
 upper_case_pstr:
     
     ; первичная загрузка длины
-    load input_ptr
-    load_acc
-    store_ind output_ptr
+    load input_addr ; 0x84 -> ACC
+    load_acc ; Достаем длину слова
+    store_ind output_addr ; записываем в вывод длину слова
     store while_counter ; + загружаем длину в цикл
 
     beqz end ; Если длина по умолчанию 0, то jump end
-
-    load output_ptr
-    add const_1
-    store output_ptr
-
-    load input_ptr
-    add const_1
-    store input_ptr
     
-    ; цикл ()
+    ; цикл 
 while:
+    load input_addr
     load_acc
     store word_temp
 
-while_first_check:
+whitespace_check:
+    sub ascii_offset_or_whitespace
+    bnez while_1_5
+
+    load pascal_whitespace
+    store word_temp
+    jmp while_2
+
+while_1_5:
+    load word_temp
     sub lowercase_start
-    beqz while_end
-    bgt while_end
-
-while_second_check:
-    load input_ptr
-
-while_sub:
+    ble while_2
     
+    load word_temp
+    sub lowercase_end
+    beqz while_2
+    bgt while_2
 
-while_end:
+while_bit_shift:
+    load word_temp
+    sub ascii_offset_or_whitespace
+    store word_temp
+
+while_2:
+    load word_temp
+    store_ind output_addr
+
     load while_counter
     sub const_1
+    store while_counter
 
-    beq end
-
-    load output_ptr
-    add const_1
-    store output_ptr
-
-    load input_ptr
-    add const_1
-    store input_ptr
+    beqz end
 
     jmp while
     
