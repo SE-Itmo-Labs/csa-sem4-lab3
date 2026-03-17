@@ -1,84 +1,51 @@
 .data
-.org 0x0100
 
-output_addr:            .word 0x84
-input_addr:             .word 0x80
+.org 0x0
 
-; constants
-const_zero:             .word 0
-const_1:                .word 0x1
-const_word_size:         .word 4
+buf: .byte 32, 'HELLO___________________________'
 
-; program
-word_temp:              .word 0x0
-while_counter:          .word 0x0 ; 1 т.к. включая бит длины слова
 
+; Адреса
+input_addr:              .word 0x80
+output_addr:             .word 0x84
+buffer_temp_addr:        .word 0x0       ; Для косвенной адресации
+buffer_addr:             .word 0xE0 ; 0xE0 32-33 бита
+
+
+; константы
+const_1:         .word 0x1
+const_0:         .word 0x0
+const_newline:   .word 0x0A
+const_whitespace: .word 0x20 ; OR ascii word offset
+const_pascal_filler: .word 0x5f
+const_bitmask:       .word 0x000000FF
+
+; фильтры
 lowercase_start:        .word 0x61
 lowercase_end:           .word 0x7A
-ascii_offset_or_whitespace: .word 0x20
-pascal_whitespace:        .word 0x5f
+
+; счетчики
+char_counter:    .word 0x0
+buffer:          .word 32
+
+; Другое
+word_temp:       .word 0x0
+word_amount:    .word 0x0
+
+
+.org 0x100
 
 .text
 ; .org 0x0100
-_start:     
-    clc
+_start:
+    load const_0
+    clc ; Убрать 3 строчки на проде
     clv
 
-; upper_case_pstr -- Convert a Pascal string to upper case
-;
-; input params:
-;   - string_addr
-;
-upper_case_pstr:
-    
-    ; первичная загрузка длины
-    load input_addr ; 0x84 -> ACC
-    load_acc ; Достаем длину слова
-    store_ind output_addr ; записываем в вывод длину слова
-    store while_counter ; + загружаем длину в цикл
+read_loop:
 
-    beqz end ; Если длина по умолчанию 0, то jump end
-    
-    ; цикл 
-while:
-    load input_addr
-    load_acc
-    store word_temp
+   halt
 
-whitespace_check:
-    sub ascii_offset_or_whitespace
-    bnez while_1_5
 
-    load pascal_whitespace
-    store word_temp
-    jmp while_2
-
-while_1_5:
-    load word_temp
-    sub lowercase_start
-    ble while_2
-    
-    load word_temp
-    sub lowercase_end
-    beqz while_2
-    bgt while_2
-
-while_bit_shift:
-    load word_temp
-    sub ascii_offset_or_whitespace
-    store word_temp
-
-while_2:
-    load word_temp
-    store_ind output_addr
-
-    load while_counter
-    sub const_1
-    store while_counter
-
-    beqz end
-
-    jmp while
-    
 end:
     halt
