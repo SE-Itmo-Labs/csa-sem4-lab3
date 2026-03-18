@@ -22,6 +22,7 @@ const_pascal_filler: .word 0x5f
 const_bitmask:       .word 0x5F5F5F00
 const_buffmask:      .word 0xFF000000
 const_testmask:      .word 0xFFFFFF00
+const_testmask2:     .word 0x000000FF
 const_error:      .word 0xCCCCCCCC
 ; const_shift_6:      .word 8
 
@@ -58,7 +59,7 @@ read_loop:
     store word_temp
 
     sub const_newline
-    beqz end
+    beqz output
 
     ; check
     load word_temp
@@ -78,7 +79,7 @@ read_loop:
 while_2:
 
     load word_temp
-    store_ind output_addr
+    ; store_ind output_addr
 
     add const_bitmask
     store_ind ptr
@@ -89,19 +90,43 @@ while_2:
 
     jmp read_loop
 
-end:
+
+
+output:
 
     load const_0
     load_acc
     and const_testmask
     add ptr
     sub const_1
-    store_ind const_0
+    store_ind const_0 ; в ACC ptr
+    and const_testmask2
+    add const_1
+    store word_amount
+    
+    load const_1
+    store ptr
 
-    jmp endd
+output_loop:
+
+    sub word_amount
+    beqz end
+
+    load ptr
+    load_acc
+    and const_testmask2
+    
+    store_ind output_addr
+    
+    load ptr
+    add const_1
+    store ptr
+
+    jmp output_loop
+
 error:
     load const_error
     store_ind output_addr
 
-endd:
+end:
     halt
