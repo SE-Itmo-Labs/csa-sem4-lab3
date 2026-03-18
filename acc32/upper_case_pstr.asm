@@ -2,7 +2,7 @@
 
 .org             0x0
 
-buf:             .byte  36, '________________________________0000'
+buf:             .byte  35, '________________________________000'
 ptr:             .word  0x1                ; Начинаем с единицы, чтобы не трогать длину
 
     ; Адреса
@@ -13,7 +13,7 @@ output_addr:     .word  0x84
 const_1:         .word  1
 const_0:         .word  0
 const_newline:   .word  0xA                ; "\n"
-const_whitespace: .word  0x20               ; OR ascii word offset
+const_whitespace: .word  0x20               ; OR ascii word offset OR buffer size
 const_bitmask:   .word  0x5F5F5F00
 const_testmask:  .word  0xFFFFFF00
 const_testmask2: .word  0x000000FF
@@ -31,9 +31,7 @@ word_amount:     .word  0x0
     .text
     .org         0x0100
 
-_start:
-
-read_loop:
+_start: ; read loop, цикл чтения из потока
 
     ; проверка на переполнение
     load         ptr
@@ -74,7 +72,7 @@ while_2:
     add          const_1
     store        ptr
 
-    jmp          read_loop
+    jmp          _start
 
 output:
 
