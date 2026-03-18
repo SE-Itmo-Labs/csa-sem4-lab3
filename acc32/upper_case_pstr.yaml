@@ -3,6 +3,7 @@ memory_size: 0x1000
 
 memory_mapped_io:
   0x80: [115, 116, 97, 110, 105, 115, 108, 97, 118, 10]
+  # 0x80: [115, 10]
   0x84: []
   # 0x80: [10, 20, 30, 40]
 
@@ -29,7 +30,7 @@ reports:
       {pc} {pc:hex} | ACC {Acc:hex} | VC:{V}{C} |: {instruction} {pc:label}
 
   - name: Result
-    slice: [head,1]
+    slice: [tail,1]
     view: |
       numio[0x80]: {io:0x80:dec}
       numio[0x80]: {io:0x80:sym}
@@ -38,7 +39,9 @@ reports:
     view: |
       numio[0x84]: {io:0x84:dec}
       numio[0x84]: {io:0x84:sym}
+      {memory:0x0:0x20}
    #   {memory:0:16}
     # assert: |
     #   numio[0x84]: [] >>> [9,83,84,65,78,73,83,76,65,86]
     #   numio[0x84]: "" >>> "?STANISLAV"
+    
