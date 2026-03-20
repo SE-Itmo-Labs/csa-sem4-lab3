@@ -19,11 +19,10 @@ reports:
       {memory:0x040:0x04F}
       {memory:0x050:0x05F}
       {memory:0x060:0x06F}
-      {memory:0x070:0x07F}  
+      {memory:0x070:0x07F}
       {memory:0x080:0x08F}
       {memory:0x090:0x09F}
-      {memory:0x100:0x10F}
-      
+    
   - name: "Execution trace"
     slice: all
     view: |
