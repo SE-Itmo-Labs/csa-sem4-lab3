@@ -46,3 +46,22 @@ assert upper_case_pstr('world\n') == ('WORLD', '')
 # and mem[0..31]: 05 57 4f 52 4c 44 5f 5f 5f 5f 5f 5f 5f 5f 5f 5f 5f 5f 5f 5f 5f 5f 5f 5f 5f 5f 5f 5f 5f 5f 5f 5f
 ```
 
+```
+sum_n
+```
+
+```python
+def sum_n(n):
+    """Calculate the sum of numbers from 1 to n"""
+    if n <= 0:
+        return -1
+    total = 0
+    for i in range(1, n + 1):
+        total += i
+    return total
+
+
+assert sum_n(5) == 15
+assert sum_n(10) == 55
+
+```
