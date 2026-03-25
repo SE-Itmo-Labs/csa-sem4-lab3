@@ -26,7 +26,10 @@ reports:
   - name: "Execution trace"
     slice: all
     view: |
-      {pc} {pc:hex} | ACC {Acc:hex} | VC:{V}{C} |: {instruction} {pc:label}
+      {pc} {pc:hex} T A S {T:hex} {A:hex} {S:hex} {instruction}	{pc:label}
+      --> A R {A:hex} {R:hex} | EAM {EAM} V {V}
+      --> STACK {stack:dec}
+      --> RSTCK {rstack:dec}
 
   - name: Result
     slice: [tail,1]
