@@ -11,7 +11,7 @@ const_31: .word 31
 const_error: .word  0xCCCCCCCC
 const_FF:    .word 0xFFFFFFFF
 const_32FF:  .word 0x7FFFFFFF
-const_4FF:   .word 0xFFFF0000
+const_inv:   .word 0xFFFF0000
 
 
 .text
@@ -32,7 +32,7 @@ _start:
     if error
 
     dup
-    @p const_4FF
+    @p const_inv
     +
     -if overflow_error
         
