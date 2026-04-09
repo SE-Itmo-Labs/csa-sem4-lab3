@@ -96,6 +96,11 @@ read_cstr:
     move.l D3, -(A7) ; stack <- buf_addr (real pointer)
 
 _read_cstr_while:
+
+    movea.l const_40, A2
+    move.l (A2), D1
+    cmp.l D0, D1           ; если counter == 0x40
+    beq _read_overflow     ; уходим на ошибку
     
     move.l (A0), D2 ; D2 <- mem[A0] (input)
 
@@ -104,10 +109,11 @@ _read_cstr_while:
 
     movea.l const_A, A2
     move.l (A2), D1
-    cmp.l D2, D1
-
+    cmp.l D2, D1 ; проверка на \n (0xA)
     beq _read_cstr_end
 
+
+    ; сохраняем
     movea.l const_1, A2
     move.l (A2), D1
     add.l D1, D0
@@ -115,6 +121,11 @@ _read_cstr_while:
     move.b D2, (A3)+
 
     jmp _read_cstr_while
+
+_read_overflow:
+    movea.l const_CC, A2
+    move.l (A2), (A1)      ; 0xCC в output_addr
+    jmp end ;
 
 _read_cstr_end:
     move.l (A7)+, D1
