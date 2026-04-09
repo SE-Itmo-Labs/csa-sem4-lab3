@@ -22,6 +22,7 @@ const_1: .word 0x1
 const_4: .word 0x4
 const_A: .word 0xA
 const_3F: .word 0x3F
+const_40: .word 0x40
 const_FF: .word 0xFF
 const_CC: .word 0xCCCCCCCC
 
@@ -125,152 +126,114 @@ _read_cstr_end:
 ; D0, D1, D2: byte_collection
 ; D5 - data operations
 base64_encode:
-
-    ; Stack allocation
-
     link A6, 16
 
     movea.l const_1, A2
     move.l (A2), D0
-    add.l D0, D3 ; buf_ptr*++;
-    add.l D0, D5 ; b64*++;
-    
+    add.l D0, D3         ; buf_ptr*++
+    add.l D0, D5         ; b64*++
 
-    move.l D4, -4(A6) ; int size = D4
-    move.l D3, -8(A6) ; int buf_ptr* (+1) = D3
-    move.l 0x3D, -12(A6) ; const char (4 bytes) ASCII_EQUALITY = '='
-    move.l D5, -16(A6) ; int* b64 = D5
+    move.l D4, -4(A6)    ; size
+    move.l D3, -8(A6)    ; buf_ptr
+    move.l 0x3D, -12(A6) ; '='
+    move.l D5, -16(A6)   ; b64
 
-    movea.l D5, A5 ; 0xCC
-
-    movea.l const_0, A2
-    move.l (A2), D0
-    move.l (A2), D1 ; реузльтат
-    move.l (A2), D2
-
-    ; получаем биты
-    
-    movea.l -8(A6), A2
+    movea.l D5, A5 
+    movea.l -8(A6), A2   ; A2 теперь наш рабочий указатель на данные
 
 _base64_encode_loop:
-
     sub.l 0x3, D4
     bmi _base64_encode_2
 
-    move.b (A2)+, D1 ;
-    asl.l 8, D1      ;
-    move.b (A2)+, D1 ; read 6 bits from buffer
-    asl.l 8, D1      ;
-    move.b (A2)+, D1 ;
-    
-    move.l D1, D2    ; copy 6 bits
+    ; Чистим D1 перед сборкой
+    movea.l const_0, A3
+    move.l (A3), D1
 
-    ; Будем уменьшать D1 по порядку
-
-    ; 18
-    lsr.l 18, D1
-    and.l 0x3F, D1
-    move.b 0(A5, D1), (A1) 
-    ; 12
-    move.l D2, D1
-    lsr.l 12, D1
-    and.l 0x3F, D1
-    move.b 0(A5, D1), (A1) 
-    ; 6
-    move.l D2, D1
-    lsr.l 6, D1
-    and.l 0x3F, D1
-    move.b 0(A5, D1), (A1) 
-    ; 0
-    move.l D2, D1
-    and.l 0x3F, D1
-    move.b 0(A5, D1), (A1) 
-
-    and.l 0x0, D1 ; отчистка
-
-    jmp _base64_encode_loop
-
-_base64_encode_2:
-    not.l D4
-    add.l 0x1, D4 ; ставим счетчик остатка
-    
-    cmp.l 0x3, D4
-    beq _base64_encode_end
-
-    cmp.l 0x1, D4
-    beq _base64_encode_one
-
-    cmp.l 0x2, D4
-    beq _base64_encode_two
-
-    jmp _base64_encode_endloop
-
-_base64_encode_one:
-    
-    ; Читаем 1 байт
-    movea.l const_0, A2
-    move.l (A2), D1
-    move.b (A2)+, D1
-    
-    asl.l 4, D1            ; Добиваем нулями до 12 бит
-    move.l D1, D2
-
-    ; Выводим 2 символа B64
-    lsr.l 6, D1            ; 1-й (биты 11-6)
-    and.l 0x3F, D1
-    move.b 0(A5, D1), (A1)
-    
-    move.l D2, D1          ; 2-й (биты 5-0)
-    and.l 0x3F, D1
-    move.b 0(A5, D1), (A1)
-    
-    move.b -12(A6), (A1)   ; Дописываем '='
-    move.b -12(A6), (A1)   ; Дописываем вторую '='
-    jmp _base64_encode_end
-
-    jmp _base64_encode_endloop
-
-_base64_encode_two:
-
-    ; Читаем 2 байта и пакуем в 16 бит
-    movea.l const_0, A2
-    move.l (A2), D1
+    move.b (A2)+, D1 
+    asl.l 8, D1
     move.b (A2)+, D1
     asl.l 8, D1
     move.b (A2)+, D1
     
-    asl.l 2, D1            ; Добиваем нулями до 18 бит
-    move.l D1, D2
+    move.l D1, D2        ; копия 24 бит
 
-    ; Выводим 3 символа B64
-    lsr.l 12, D1           ; 1-й (биты 17-12)
+    ; Вывод 4 символов
+    lsr.l 18, D1
     and.l 0x3F, D1
-    move.b 0(A5, D1), (A1)
+    move.b 0(A5, D1), (A1) 
     
-    move.l D2, D1          ; 2-й (биты 11-6)
+    move.l D2, D1
+    lsr.l 12, D1
+    and.l 0x3F, D1
+    move.b 0(A5, D1), (A1) 
+    
+    move.l D2, D1
     lsr.l 6, D1
     and.l 0x3F, D1
-    move.b 0(A5, D1), (A1)
+    move.b 0(A5, D1), (A1) 
     
-    move.l D2, D1          ; 3-й (биты 5-0)
+    move.l D2, D1
     and.l 0x3F, D1
-    move.b 0(A5, D1), (A1)
+    move.b 0(A5, D1), (A1) 
+
+    jmp _base64_encode_loop
+
+_base64_encode_2:
+    add.l 0x3, D4         ; восстанавливаем остаток (1 или 2)
     
-    move.b -12(A6), (A1)   ; Дописываем '='
+    cmp.l 0x1, D4
+    beq _base64_encode_one
+    cmp.l 0x2, D4
+    beq _base64_encode_two
     jmp _base64_encode_end
 
-    jmp _base64_encode_endloop
+_base64_encode_one:
+    movea.l const_0, A3
+    move.l (A3), D1
+    move.b (A2)+, D1      ; читаем 1 байт
+    asl.l 4, D1           ; сдвиг для 12 бит
+    move.l D1, D2
 
-_base64_encode_endloop:
+    lsr.l 6, D1
+    and.l 0x3F, D1
+    move.b 0(A5, D1), (A1) 
     
-    sub.l 0x1, D4
-    bmi _base64_encode_end
+    move.l D2, D1
+    and.l 0x3F, D1
+    move.b 0(A5, D1), (A1) 
+    
+    move.b -12(A6), (A1)  ; '='
+    move.b -12(A6), (A1)  ; '='
+    jmp _base64_encode_end
 
-    move.b -12(A6), (A1)
-    jmp _base64_encode_endloop
+_base64_encode_two:
+    movea.l const_0, A3
+    move.l (A3), D1
+    move.b (A2)+, D1      ; байт 1
+    asl.l 8, D1
+    move.b (A2)+, D1      ; байт 2
+    asl.l 2, D1           ; сдвиг для 18 бит
+    move.l D1, D2
+
+    lsr.l 12, D1
+    and.l 0x3F, D1
+    move.b 0(A5, D1), (A1) 
+    
+    move.l D2, D1
+    lsr.l 6, D1
+    and.l 0x3F, D1
+    move.b 0(A5, D1), (A1) 
+    
+    move.l D2, D1
+    and.l 0x3F, D1
+    move.b 0(A5, D1), (A1) 
+    
+    move.b -12(A6), (A1)  ; '='
+    jmp _base64_encode_end
 
 _base64_encode_end:
     unlk A6
     rts
+
 end:
     halt
