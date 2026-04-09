@@ -2,26 +2,20 @@ limit: 1000
 memory_size: 0x1000
 
 memory_mapped_io:
-  0x80: [10, 72, 101, 108, 108, 111, 33, 10]
+  0x80: [72, 101, 108, 108, 111, 33, 10]
   0x84: []
 
 reports:
-  - name: "Data trace (Little endian)"
-    slice: [tail, 1]
+  - name: "Execution trace"
+    slice: all
     view: |
-      {memory:0x000:0x00F}
-      {memory:0x010:0x01F}
-      {memory:0x020:0x02F}
-      {memory:0x030:0x03F}
-      {memory:0x040:0x04F}
-      {memory:0x050:0x05F}
-      {memory:0x060:0x06F}
-      {memory:0x070:0x07F}
-      {memory:0x080:0x08F}
-      {memory:0x090:0x09F}
+      {pc} {pc:hex} {instruction}	{pc:label}
+      --> D[0-7] {D0:hex} {D1:hex} {D2:hex} {D3:hex} {D4:hex} {D5:hex} {D6:hex} {D7:hex}
+      --> A[0-7] {A0:hex} {A1:hex} {A2:hex} {A3:hex} {A4:hex} {A5:hex} {A6:hex} {A7:hex}
+      --> NZVC (SR) {SR:bin}
 
   - name: "Stack trace (Big endian)"
-    slice: [tail, 1]
+    slice: last
     view: |
       {memory:0x3E0:0x3E7}
       {memory:0x3D0:0x3DF}
@@ -33,23 +27,23 @@ reports:
     #   {memory:0x320:0x32F}
     #   {memory:0x330:0x33F}
     
-  - name: "Execution trace"
-    slice: all
+  - name: "Data trace (Little endian)"
+    slice: last
     view: |
-      {pc} {pc:hex} {instruction}	{pc:label}
-      --> D[0-7] {D0:hex} {D1:hex} {D2:hex} {D3:hex} {D4:hex} {D5:hex} {D6:hex} {D7:hex}
-      --> A[0-7] {A0:hex} {A1:hex} {A2:hex} {A3:hex} {A4:hex} {A5:hex} {A6:hex} {A7:hex}
-      --> NZVC (SR) {SR:bin}
-
+      {memory:0x000:0x00F}
+      {memory:0x010:0x01F}
+      {memory:0x020:0x02F}
+      {memory:0x030:0x03F}
+      {memory:0x040:0x04F}
+      {memory:0x050:0x05F}
+      {memory:0x060:0x06F}
+      {memory:0x070:0x07F}
+      {memory:0x080:0x08F}
+      {memory:0x090:0x09F}
+      
   - name: Result
     slice: [tail,1]
     view: |
       numio[0x80]: {io:0x80:dec}
       numio[0x80]: {io:0x80:sym}
-  - name: Result
-    slice: last
-    view: |
-      numio[0x84]: {io:0x84:dec}
-      numio[0x84]: {io:0x84:sym}
-      {memory:0x0:0x87}
-      {memory:0:16}
+      {memory:0x0:0x40}
