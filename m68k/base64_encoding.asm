@@ -16,6 +16,7 @@ buf_ptr: .word 0x2
 ; Константы
 
 const_4: .word 0x4
+const_3: .word 0x3
 const_1: .word 0x1
 const_0: .word 0x0
 const_A: .word 0xA
@@ -59,7 +60,7 @@ _start:
     move.l D7, -(A7) ; result buffer | в целом, неважно чем заполнять, главное отступ
     
     ; read_cstr
-    ; byte* buf
+    ; int* buf
     movea.l buf_ptr, A3
     move.l (A3), D3
     ; movea.l (A3), A3
@@ -67,18 +68,27 @@ _start:
     
     move.l (A7)+, D0 ; stack_top (amount) -> D0
 
+    ; base64_encoding
+    ; int* buf_ptr
+    movea.l buf_ptr, A3
+    move.l (A3), D3
+    ; int amount
+    move.l D0, D4
+    jsr base64_encode
+
+    
     halt
 
 ;                D3
-; uint read_cstr(byte* buf) -> uint amount (error -1)
-; input: 
+; uint read_cstr(int* buf_ptr) -> uint amount (error -1)
+; D0: counter
 read_cstr:
 
     movea.l const_0, A2 
     move.l (A2), D0 ; int counter = 0
 
     add.l 1, D3
-    movea.l D3, A3 
+    movea.l D3, A3
     move.l D3, -(A7) ; stack <- buf_addr (real pointer)
 
 _read_cstr_while:
@@ -110,5 +120,23 @@ _read_cstr_end:
 
     rts
     
+;                    D3            D4
+; void base64_encode(int* buf_ptr, int size)
+; D0, D1, D2: byte_collection
+; D5 - data operations
+base64_encode:
+
+    movea.l const_0, A2
+    move.l (A2), D0
+    move.l (A2), D1
+    move.l (A2), D2
+
+    ; Определим, сколько чего надо считать
+    
+
+_base64_encoding_end:
+
+    rts
+
 end:
     halt
