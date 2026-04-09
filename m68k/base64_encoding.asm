@@ -162,29 +162,31 @@ _base64_encode_loop:
     move.b (A2)+, D1 ; read 6 bits from buffer
     asl.l 8, D1      ;
     move.b (A2)+, D1 ;
-
+    
     move.l D1, D2    ; copy 6 bits
 
     ; Будем уменьшать D1 по порядку
-    movea.l const_3F, A2
+
     ; 18
     lsr.l 18, D1
-    and.l (A2), D1
+    and.l 0x3F, D1
     move.b 0(A5, D1), (A1) 
     ; 12
     move.l D2, D1
     lsr.l 12, D1
-    and.l (A2), D1
+    and.l 0x3F, D1
     move.b 0(A5, D1), (A1) 
     ; 6
     move.l D2, D1
     lsr.l 6, D1
-    and.l (A2), D1
+    and.l 0x3F, D1
     move.b 0(A5, D1), (A1) 
     ; 0
     move.l D2, D1
-    and.l (A2), D1
+    and.l 0x3F, D1
     move.b 0(A5, D1), (A1) 
+
+    and.l 0x0, D1 ; отчистка
 
     jmp _base64_encode_loop
 
@@ -194,6 +196,70 @@ _base64_encode_2:
     
     cmp.l 0x3, D4
     beq _base64_encode_end
+
+    cmp.l 0x1, D4
+    beq _base64_encode_one
+
+    cmp.l 0x2, D4
+    beq _base64_encode_two
+
+    jmp _base64_encode_endloop
+
+_base64_encode_one:
+    
+    ; Читаем 1 байт
+    movea.l const_0, A2
+    move.l (A2), D1
+    move.b (A2)+, D1
+    
+    asl.l 4, D1            ; Добиваем нулями до 12 бит
+    move.l D1, D2
+
+    ; Выводим 2 символа B64
+    lsr.l 6, D1            ; 1-й (биты 11-6)
+    and.l 0x3F, D1
+    move.b 0(A5, D1), (A1)
+    
+    move.l D2, D1          ; 2-й (биты 5-0)
+    and.l 0x3F, D1
+    move.b 0(A5, D1), (A1)
+    
+    move.b -12(A6), (A1)   ; Дописываем '='
+    move.b -12(A6), (A1)   ; Дописываем вторую '='
+    jmp _base64_encode_end
+
+    jmp _base64_encode_endloop
+
+_base64_encode_two:
+
+    ; Читаем 2 байта и пакуем в 16 бит
+    movea.l const_0, A2
+    move.l (A2), D1
+    move.b (A2)+, D1
+    asl.l 8, D1
+    move.b (A2)+, D1
+    
+    asl.l 2, D1            ; Добиваем нулями до 18 бит
+    move.l D1, D2
+
+    ; Выводим 3 символа B64
+    lsr.l 12, D1           ; 1-й (биты 17-12)
+    and.l 0x3F, D1
+    move.b 0(A5, D1), (A1)
+    
+    move.l D2, D1          ; 2-й (биты 11-6)
+    lsr.l 6, D1
+    and.l 0x3F, D1
+    move.b 0(A5, D1), (A1)
+    
+    move.l D2, D1          ; 3-й (биты 5-0)
+    and.l 0x3F, D1
+    move.b 0(A5, D1), (A1)
+    
+    move.b -12(A6), (A1)   ; Дописываем '='
+    jmp _base64_encode_end
+
+    jmp _base64_encode_endloop
 
 _base64_encode_endloop:
     
