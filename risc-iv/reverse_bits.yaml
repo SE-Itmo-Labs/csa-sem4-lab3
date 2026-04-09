@@ -1,0 +1,44 @@
+limit: 1000
+memory_size: 0x1000
+
+memory_mapped_io:
+  # 0x80: [72, 101, 108, 108, 111, 33, 10]
+  0x80: [1]
+  0x84: []
+
+reports:
+  - name: "Execution trace"
+    slice: all
+    view: |
+      -> {pc} T[0-3] {T0:hex} {T1:hex} {T2:hex} {T3:hex} {instruction}	{pc:label}
+
+  - name: "Stack trace (Big endian)"
+    slice: last
+    view: |
+      {memory:0x3E0:0x3E7}
+      {memory:0x3D0:0x3DF}
+      {memory:0x3C0:0x3CF}
+      {memory:0x3B0:0x3BF}
+    
+  - name: "Data trace (Little endian)"
+    slice: last
+    view: |
+      {memory:0x000:0x00F}
+      {memory:0x010:0x01F}
+      {memory:0x020:0x02F}
+      {memory:0x030:0x03F}
+      {memory:0x040:0x04F}
+      {memory:0x050:0x05F}
+      {memory:0x060:0x06F}
+      {memory:0x070:0x07F}
+      
+  - name: Result
+    slice: [tail,1]
+    view: |
+      numio[0x80]: {io:0x80:dec}
+      numio[0x80]: {io:0x80:sym}
+      numio[0x84]: {io:0x84:dec}
+      numio[0x84]: {io:0x84:sym}
+      {memory:0x88:0xC8}
+
+# wrench --isa risc-iv-32 -c .\reverse_bits.yaml .\reverse_bits.asm
