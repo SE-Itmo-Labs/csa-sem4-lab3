@@ -1,9 +1,9 @@
-.data
+    .data
 input_addr:      .word  0x80
 output_addr:     .word  0x84
 
-.text
-.org     0x100
+    .text
+    .org     0x100
 
 _start:
     lui      t0, %hi(input_addr)
@@ -17,7 +17,7 @@ _start:
     addi     t0, t0, %lo(output_addr)
     lw       t0, 0(t0)
     sw       a0, 0(t0)
-    
+
     halt
 
 reverse_bits:
