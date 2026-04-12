@@ -10,8 +10,11 @@ reports:
   - name: "Execution trace"
     slice: all
     view: |
-      -> {pc} T[0-3] {T0:hex} {T1:hex} {T2:hex} {T3:hex} {instruction}	{pc:label}
-
+      {pc} T[0-3] {T0:hex} {T1:hex} {T2:hex} {T3:hex} {instruction}	{pc:label}
+      -> Ra {Ra:hex} Sp {Sp:hex} Gp {Gp:hex} Tp {Tp:hex}
+      -> A[0-7] {A0:hex} {A1:hex} {A2:hex} {A3:hex} {A4:hex} {A5:hex} {A6:hex} {A7:hex}
+      -> T[0-6] {T0:hex} {T1:hex} {T2:hex} {T3:hex} {T4:hex} {T5:hex} {T6:hex} {Tp:hex}
+      -> 
   - name: "Stack trace (Big endian)"
     slice: last
     view: |

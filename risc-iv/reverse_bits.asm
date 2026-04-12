@@ -7,6 +7,7 @@ output_addr:     .word  0x84
 
 _start:
     lui      t0, %hi(input_addr)
+    halt
     addi     t0, t0, %lo(input_addr)
     lw       t0, 0(t0)
     lw       a0, 0(t0)
