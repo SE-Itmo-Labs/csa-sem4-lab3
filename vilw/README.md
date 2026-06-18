@@ -1,5 +1,7 @@
 sum_and_sum_squares
 
+https://wrench.edu.swampbuds.me/report/29e3b264-ce65-4689-a51b-476ab1c5d8bb
+
 ```python
 
 def sum_and_sum_squares(*xs):
