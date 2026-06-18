@@ -35,3 +35,5 @@ assert sum_and_sum_squares(4, -2, 5, 0, -3) == [0, 38]
 assert sum_and_sum_squares(5, 10, 20, 30, 40, 50) == [150, 5500]
 
 ```
+
+wrench-fmt .\vilw\sum_and_sum_squares.asm --isa vliw-iv
